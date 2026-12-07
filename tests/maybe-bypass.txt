@@ -1,0 +1,37 @@
+-- Required test 2: 3VL Conditional Bypass
+-- Guards that collapse to 'maybe' (unbound name, bad types, division
+-- by zero) must skip a choose and stop a loop, without crashing.
+-- Expected: count = 3, status = `untouched`, broken = maybe, after = `reached`
+program MaybeBypass {
+    decl count as int;
+    decl status, after as string;
+    decl broken as int;
+
+    `untouched` => status;
+    0 => count;
+
+    -- ghost was never declared or assigned: the guard is maybe,
+    -- so NEITHER branch runs
+    choose [ghost > 10] match {
+        `match ran` => status;
+    } otherwise {
+        `otherwise ran` => status;
+    };
+
+    -- 10 / 0 is maybe and the assignment stores maybe in broken
+    10 / 0 => broken;
+
+    -- a normal loop: runs while count < 3 is no
+    loop until [count >= 3] do {
+        count + 1 => count;
+    };
+
+    -- broken is maybe, so this guard is maybe: the loop stops at once
+    -- instead of spinning forever
+    loop until [broken == 1] do {
+        count + 100 => count;
+    };
+
+    -- execution carries on to the next statement
+    `reached` => after;
+}

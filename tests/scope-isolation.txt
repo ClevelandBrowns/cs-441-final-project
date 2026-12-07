@@ -1,0 +1,17 @@
+-- Required test 3: Variable Isolation (Scope Leakage)
+-- The routine declares its own x. Changing it must not change the
+-- global x.
+-- Expected: x = 3 (unchanged), result = 100
+program ScopeIsolation {
+    decl x, result as int;
+
+    routine poison(seed : int) returns int {
+        decl x as int;          -- local x shadows the global x
+        seed => x;
+        x * 10 => x;            -- updates the LOCAL x only
+        yield x;
+    }
+
+    3 => x;
+    invoke poison(10) => result;
+}

@@ -1,0 +1,10 @@
+-- Required test 1: Global Mutability
+-- Each statement sees the state left by the ones before it.
+-- Expected final state: x = 5, y = 7, z = 14
+program GlobalMutability {
+    decl x, y, z as int;
+
+    5 => x;
+    x + 2 => y;
+    y * 2 => z;
+}
